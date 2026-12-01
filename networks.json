@@ -790,14 +790,14 @@
     "services": ["installation-guide", "links", "skill"]
   },
   {
-    "name": "flop-devnet",
+    "name": "flop-testnet",
     "type": "testnet",
-    "title": "FLOP Devnet",
+    "title": "FLOP Testnet",
     "website": "https://flop.finance/",
     "github": "https://github.com/flop-labs",
-    "icon": "https://raw.githubusercontent.com/Validator-POSTHUMAN/posthuman-source-data/main/flop-devnet/logo.svg",
+    "icon": "https://raw.githubusercontent.com/Validator-POSTHUMAN/posthuman-source-data/main/flop-testnet/logo.svg",
     "stake": "",
-    "explorer": "https://explorer.devnet.flop.network/mining",
+    "explorer": "https://testnet.flopscan.io",
     "chain_id": "",
     "endpoints": {},
     "generatedServices": [],
