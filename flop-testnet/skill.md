@@ -30,4 +30,4 @@ The skill is operator-neutral. It never authorizes:
 - removing Docker volumes;
 - sending traffic to your own miner, or using extra wallets for the faucet.
 
-Read the [reviewed SKILL.md](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/blob/e8735d11f440b0fcddf1a5a648fa9456602e8416/flop/SKILL.md) (Git blob `af3d361c568bde19600da5d7b06f60bed881a775`) and the [installation guide](/node-ops/flop-testnet/installation).
+Read the [reviewed SKILL.md](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/blob/b78f64449ea2894a255194f1dbb3e0c0787b1212/flop/SKILL.md) (Git blob `a83a2cedbbf4ae9b1350fb0f97f442e340c111ca`) and the [installation guide](/node-ops/flop-testnet/installation).

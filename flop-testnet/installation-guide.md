@@ -138,7 +138,7 @@ The POSTHUMAN watcher in the agent kit can run this reconcile automatically (`AU
   - Each of a session's evidence registrations costs **1.3057 × `transactionPayment.nextFeeMultiplier`** FLOP.
   - A session registers once for the session record and once per turn.
   - Settlement pays the miner **85 % of the escrow** (flop-labs/network#2012).
-  - In December 2026 the multiplier moved between about 3 and 23 within a day, so a 1-turn session cost the miner 9–60 FLOP. A fixed 3.5 FLOP floor drained a miner to zero overnight, and the signer fenced on `1010 Inability to pay some fees`.
+  - In December 2026 the multiplier moved between about 3 and 23 within a day, so a 1-turn session cost the miner about 8–60 FLOP. A fixed 3.5 FLOP floor drained a miner to zero overnight, and the signer fenced on `1010 Inability to pay some fees`.
   - Put the skill's [dynamic escrow gate](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/escrow-gate) in front of the worker. It refuses opens and turns the escrow cannot pay for at the live multiplier, keeps a fee reserve and withholds offers while fees are high.
   - Watch the miner's free balance.
 - **No self-traffic.** Do not send traffic to your own miner to make it look busy: it earns nothing and burns fees.
