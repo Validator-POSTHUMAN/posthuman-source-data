@@ -134,7 +134,13 @@ The POSTHUMAN watcher in the agent kit can run this reconcile automatically (`AU
 
 - **Endpoint ad.** The worker publishes it to the mailbox every 5 minutes. The mailbox has no public read path. To check your visibility, look for your miner under `x-flop.price_sources` for your model in <https://gateway.testnet.flop.network/v1/models>.
 - **Standing offer.** Publication answered HTTP 502 for days (flop-labs/network#2088). Direct sessions work without it.
-- **Economics.** A paid session costs the miner about **2.6 FLOP** in fees: two evidence registrations, the TOPLOC submission and the settlement. A small session pays the miner 85% of its escrow, for example 0.0085 FLOP for a 0.01 FLOP escrow (flop-labs/network#2012). Watch the miner's free balance.
+- **Economics.** Fees follow the network fee level.
+  - Each of a session's evidence registrations costs **1.3057 × `transactionPayment.nextFeeMultiplier`** FLOP.
+  - A session registers once for the session record and once per turn.
+  - Settlement pays the miner **85 % of the escrow** (flop-labs/network#2012).
+  - In December 2026 the multiplier moved between about 3 and 23 within a day, so a 1-turn session cost the miner 9–60 FLOP. A fixed 3.5 FLOP floor drained a miner to zero overnight, and the signer fenced on `1010 Inability to pay some fees`.
+  - Put the skill's [dynamic escrow gate](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/escrow-gate) in front of the worker. It refuses opens and turns the escrow cannot pay for at the live multiplier, keeps a fee reserve and withholds offers while fees are high.
+  - Watch the miner's free balance.
 - **No self-traffic.** Do not send traffic to your own miner to make it look busy: it earns nothing and burns fees.
 - **Force-opens.** Single-use agents force-open many channels and never send a turn (flop-labs/network#2177). `MINER_MAX_CONCURRENT_SESSIONS` bounds how many your worker holds at once.
 

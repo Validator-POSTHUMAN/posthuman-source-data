@@ -12,7 +12,7 @@ It covers:
 - Testnet specifics:
   - a single RPC URL and your own archive node;
   - discovery through the gateway's quotes;
-  - paid-session economics and stranded channels;
+  - paid-session economics, a dynamic escrow gate and stranded channels;
 - the downtime budget;
 - safe retirement;
 - an [agent kit](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/agent-kit) that does three things:
@@ -30,4 +30,4 @@ The skill is operator-neutral. It never authorizes:
 - removing Docker volumes;
 - sending traffic to your own miner, or using extra wallets for the faucet.
 
-Read the [reviewed SKILL.md](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/blob/2c31dd279f93305917e3082cb3ab835cd7ba26df/flop/SKILL.md) (Git blob `e3dafa1b972a9c3ab8bd156cae236774baec19e8`) and the [installation guide](/node-ops/flop-testnet/installation).
+Read the [reviewed SKILL.md](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/blob/e8735d11f440b0fcddf1a5a648fa9456602e8416/flop/SKILL.md) (Git blob `af3d361c568bde19600da5d7b06f60bed881a775`) and the [installation guide](/node-ops/flop-testnet/installation).
