@@ -21,41 +21,56 @@ This guide follows the official **Testnet miner pack** and adds the checks POSTH
 
 Run everything as root from the pack directory (mode 0700). Verify the pack tarball's SHA256 against the published value before you unpack it.
 
-## One-liners: RPC node and miner
+## One-liners
 
-Two POSTHUMAN installers do the routine parts of this guide. Both are plain shell scripts, and they fail closed on any mismatch. What they pin:
-- the chain spec, the miner pack and the model files by a SHA-256 in the script;
-- the node image by digest;
-- the miner images by version and digest, as FLOP's `releases.json` lists them at install time.
+Three POSTHUMAN installers do the routine parts of this guide. They are plain shell scripts, and they fail closed on any mismatch. To read one first, download it and run `bash <file> --help`.
 
-To read one first, download it and run `bash <file> --help`.
+### RPC node
 
-1. **RPC node.** A keyless archive node, as described in the next section, with the RPC on `127.0.0.1` and the Docker network `flop-testnet-rpc`. Plan for at least 200 GB of disk.
+A keyless archive node, as described in the next section. Its RPC listens only on `127.0.0.1`, and it joins the Docker network `flop-testnet-rpc`. The script checks the chain spec against a SHA-256 pinned in the script and against the published one, and it pins the node image by digest. Plan for at least 200 GB of disk.
 
-   ```sh
-   curl -fsSL https://hub.posthuman.digital/flop/rpc-node.sh | bash -s -- --start
-   curl -fsSL https://hub.posthuman.digital/flop/rpc-node.sh | bash -s -- --check
-   ```
+```sh
+curl -fsSL https://hub.posthuman.digital/flop/rpc-node.sh | bash -s -- --start
+curl -fsSL https://hub.posthuman.digital/flop/rpc-node.sh | bash -s -- --check
+```
 
-   `--check` compares the node with the public RPC. Point a miner at the node only once it reports `in sync`.
-2. **Miner.** It runs as root, installs into `/opt/flop-miner` and prepares the host from FLOP's official pack:
-   - checks the GPU against the model;
-   - checks the pack against a pinned and the published SHA-256;
-   - pins the images by digest from `releases.json`;
-   - downloads the model at a pinned revision and checks that the directory holds exactly the expected files;
-   - writes `miner.env` with one RPC URL and generates the host secrets once, without printing them;
-   - fills the decode policy only if the chain allowlists it.
+`--check` compares the node with the public RPC. Point a miner at the node only once it reports `in sync`. Source: [node kit](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/node-kit).
 
-   ```sh
-   curl -fsSL https://hub.posthuman.digital/flop/miner.sh | sudo bash -s -- \
-     --host <your DNS name> --model qwen3-4b --tunnel --rpc-network flop-testnet-rpc
-   ```
+### Miner
 
-   Leave out `--tunnel` to use the pack's Caddy sidecar on ports 80 and 443. Add `--start-backend` to load the model and learn the cold-start time before the worker exists.
+The miner script runs as root, installs into `/opt/flop-miner` and prepares the host from FLOP's official pack. It:
+- checks the GPU against the model;
+- checks the pack against a pinned and the published SHA-256;
+- pins the images by version and digest, as FLOP's `releases.json` lists them at install time;
+- downloads the model at a pinned revision and checks that the directory holds exactly the expected files, each with a pinned SHA-256;
+- writes `miner.env` with one RPC URL, and generates the host secrets once without printing them;
+- fills the decode policy only if the chain allowlists it.
 
-   It **stops before anything that signs**: creating the account, sponsorship and starting the worker stay with you, as described below. It refuses a non-empty `/opt/flop-miner` that it did not prepare, so it cannot overwrite another miner's keys.
+```sh
+curl -fsSL https://hub.posthuman.digital/flop/miner.sh | sudo bash -s -- \
+  --host <your DNS name> --model qwen3-4b --tunnel --rpc-network flop-testnet-rpc
+```
 
-Sources: [node kit](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/node-kit) and [miner kit](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/miner-kit).
+- Leave out `--tunnel` to use the pack's Caddy sidecar on ports 80 and 443.
+- Add `--start-backend` to load the model and learn the cold-start time before the worker exists.
+
+It **stops before anything that signs**. Creating the account, sponsorship and starting the worker stay with you, as described below. It refuses a non-empty `/opt/flop-miner` that it did not prepare, so it cannot overwrite another miner's keys. Source: [miner kit](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/miner-kit).
+
+### Agent kit
+
+Use the agent kit to run an **agent** wallet: paying for inference and earning Testnet Agent Vouchers. It does three things:
+- claims the Testnet agent faucet when the wallet is low, reusing the claim nonce safely;
+- once a day, runs one paid session with an **independent** miner that you vetted;
+- runs a watcher with no AI model that posts to Telegram only when something changes, plus one daily summary.
+
+```sh
+curl -fsSL https://hub.posthuman.digital/flop/agent-kit.sh | bash -s -- \
+  --agent <agent SS58> --keystore ~/flop/keystore.json --password-file ~/flop/keystore.pass \
+  --miner '<miner SS58>,https://<miner session endpoint>,qwen/qwen3-8b' \
+  --tg-token-file ~/flop/bot.token --tg-chat -100… --start
+```
+
+The installer verifies the SHA-256 of every file it downloads. It never reads or copies your keystore or password, and never signs anything itself. See the [agent kit README](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/agent-kit).
 
 ## Own RPC node (recommended)
 
@@ -184,22 +199,6 @@ The POSTHUMAN watcher in the agent kit can run this reconcile automatically (`AU
   - Watch the miner's free balance.
 - **No self-traffic.** Do not send traffic to your own miner to make it look busy: it earns nothing and burns fees.
 - **Force-opens.** Single-use agents force-open many channels and never send a turn (flop-labs/network#2177). `MINER_MAX_CONCURRENT_SESSIONS` bounds how many your worker holds at once.
-
-## Agent kit (one-liner)
-
-Use the agent kit to run an **agent** wallet: paying for inference and earning Testnet Agent Vouchers. It does three things:
-- claims the Testnet agent faucet when the wallet is low, reusing the claim nonce safely;
-- once a day, runs one paid session with an **independent** miner that you vetted;
-- runs a watcher with no AI model that posts to Telegram only when something changes, plus one daily summary.
-
-```sh
-curl -fsSL https://hub.posthuman.digital/flop/agent-kit.sh | bash -s -- \
-  --agent <agent SS58> --keystore ~/flop/keystore.json --password-file ~/flop/keystore.pass \
-  --miner '<miner SS58>,https://<miner session endpoint>,qwen/qwen3-8b' \
-  --tg-token-file ~/flop/bot.token --tg-chat -100… --start
-```
-
-The installer verifies the SHA-256 of every file it downloads. It never reads or copies your keystore or password, and never signs anything itself. See the [agent kit README](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/agent-kit).
 
 ## Downtime, restarts and upgrades
 
