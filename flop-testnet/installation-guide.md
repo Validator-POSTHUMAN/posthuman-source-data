@@ -21,6 +21,42 @@ This guide follows the official **Testnet miner pack** and adds the checks POSTH
 
 Run everything as root from the pack directory (mode 0700). Verify the pack tarball's SHA256 against the published value before you unpack it.
 
+## One-liners: RPC node and miner
+
+Two POSTHUMAN installers do the routine parts of this guide. Both are plain shell scripts, and they fail closed on any mismatch. What they pin:
+- the chain spec, the miner pack and the model files by a SHA-256 in the script;
+- the node image by digest;
+- the miner images by version and digest, as FLOP's `releases.json` lists them at install time.
+
+To read one first, download it and run `bash <file> --help`.
+
+1. **RPC node.** A keyless archive node, as described in the next section, with the RPC on `127.0.0.1` and the Docker network `flop-testnet-rpc`. Plan for at least 200 GB of disk.
+
+   ```sh
+   curl -fsSL https://hub.posthuman.digital/flop/rpc-node.sh | bash -s -- --start
+   curl -fsSL https://hub.posthuman.digital/flop/rpc-node.sh | bash -s -- --check
+   ```
+
+   `--check` compares the node with the public RPC. Point a miner at the node only once it reports `in sync`.
+2. **Miner.** It runs as root, installs into `/opt/flop-miner` and prepares the host from FLOP's official pack:
+   - checks the GPU against the model;
+   - checks the pack against a pinned and the published SHA-256;
+   - pins the images by digest from `releases.json`;
+   - downloads the model at a pinned revision and checks that the directory holds exactly the expected files;
+   - writes `miner.env` with one RPC URL and generates the host secrets once, without printing them;
+   - fills the decode policy only if the chain allowlists it.
+
+   ```sh
+   curl -fsSL https://hub.posthuman.digital/flop/miner.sh | sudo bash -s -- \
+     --host <your DNS name> --model qwen3-4b --tunnel --rpc-network flop-testnet-rpc
+   ```
+
+   Leave out `--tunnel` to use the pack's Caddy sidecar on ports 80 and 443. Add `--start-backend` to load the model and learn the cold-start time before the worker exists.
+
+   It **stops before anything that signs**: creating the account, sponsorship and starting the worker stay with you, as described below. It refuses a non-empty `/opt/flop-miner` that it did not prepare, so it cannot overwrite another miner's keys.
+
+Sources: [node kit](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/node-kit) and [miner kit](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/miner-kit).
+
 ## Own RPC node (recommended)
 
 The public RPC (`wss://testnet.flop.network`) has been slow (10–15 s per call) and has fallen thousands of blocks behind. A keyless **archive** node on the miner host avoids three problems:
@@ -28,7 +64,7 @@ The public RPC (`wss://testnet.flop.network`) has been slow (10–15 s per call)
 - `1010 bad signature` on re-broadcasts through a lagging RPC;
 - workers dropping out of discovery.
 
-1. Use FLOP's official Testnet observer kit from the release assets: the node binary, the raw chain spec and the compose file. Check every file against the kit's `SHA256SUMS`, and the chain spec's genesis against `0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800`.
+1. Use FLOP's digest-pinned `node-testnet` image (v0.1.577 at the time of writing; FLOP requires this version of Testnet validators) or the node binary from the Testnet release assets, with the raw chain spec from the same release. Check the chain spec against its published `.sha256`, and its genesis against `0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800`. The node one-liner above does all of this.
 2. Run it read-only, with no keys, and with:
    - `--state-pruning archive --blocks-pruning archive`;
    - `--rpc-methods safe`;
@@ -36,7 +72,7 @@ The public RPC (`wss://testnet.flop.network`) has been slow (10–15 s per call)
 3. If the worker reaches the node by a Docker alias, add `--rpc-cors all`. Otherwise the node answers 403 "Provided Host header is not whitelisted", and the worker silently falls back to the public RPC. Exposure does not change: the RPC stays on loopback and the internal network.
 4. Wait until the node is fully synced and its finalized head matches the public one. Only then point the worker at it.
 
-**Give the worker one RPC URL.** Set exactly one URL in `FLOP_RPC`, for example `ws://<node alias>:19944`. The worker passes its whole `--rpc` value to `da-validator --chain-rpc`, so a comma-separated list breaks `da.submit` ("invalid port number"), and sessions never settle (flop-labs/network#2134). `decode-policy.sh` and `self-check.sh` also expect a single URL.
+**Give the worker one RPC URL.** Set exactly one URL in `FLOP_RPC`, for example `ws://flop-testnet-rpc:9944` with the node one-liner above. The worker passes its whole `--rpc` value to `da-validator --chain-rpc`, so a comma-separated list breaks `da.submit` ("invalid port number"), and sessions never settle (flop-labs/network#2134). `decode-policy.sh` and `self-check.sh` also expect a single URL.
 
 ## Before any start or signature
 
@@ -134,12 +170,17 @@ The POSTHUMAN watcher in the agent kit can run this reconcile automatically (`AU
 
 - **Endpoint ad.** The worker publishes it to the mailbox every 5 minutes. The mailbox has no public read path. To check your visibility, look for your miner under `x-flop.price_sources` for your model in <https://gateway.testnet.flop.network/v1/models>.
 - **Standing offer.** Publication answered HTTP 502 for days (flop-labs/network#2088). Direct sessions work without it.
-- **Economics.** Fees follow the network fee level.
-  - Each of a session's evidence registrations costs **1.3057 × `transactionPayment.nextFeeMultiplier`** FLOP.
-  - A session registers once for the session record and once per turn.
-  - Settlement pays the miner **85 % of the escrow** (flop-labs/network#2012).
-  - In December 2026 the multiplier moved between about 3 and 23 within a day, so a 1-turn session cost the miner about 8–60 FLOP. A fixed 3.5 FLOP floor drained a miner to zero overnight, and the signer fenced on `1010 Inability to pay some fees`.
-  - Put the skill's [dynamic escrow gate](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/escrow-gate) in front of the worker. It refuses opens and turns the escrow cannot pay for at the live multiplier, keeps a fee reserve and withholds offers while fees are high.
+- **Economics.** Fees follow the network fee level, `transactionPayment.nextFeeMultiplier`. Runtime 1014047 (4 December 2026) changed the evidence fee.
+  - **Evidence registration.** A session registers evidence once for the session record and once per turn.
+    - Each registration is quoted up front at **1.3057 × multiplier** FLOP.
+    - It is then refunded down to the weight actually used. Over 6 hours of Testnet blocks on 6 December 2026, the median was 0.04 FLOP and p99 0.72.
+    - The miner's free balance must still cover the full quote. If it does not, the submission fails with `1010 Inability to pay some fees`, and the signer fences (flop-labs/network#2931). At the multipliers of 300–700 seen on 4–6 December, that is 400–900 FLOP.
+  - **Other fees, same window:**
+    - `settle` cost a median of 7 FLOP (p90 11.6), with no refund;
+    - TOPLOC evidence cost about 1 FLOP.
+  - **Payout.** Settlement pays the miner **85 % of the escrow** (flop-labs/network#2012).
+  - **History.** Before runtime 1014047, every registration cost the full quote. A fixed 3.5 FLOP floor drained a miner to zero overnight.
+  - **Escrow gate.** The skill's [dynamic escrow gate](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/escrow-gate) refuses opens and turns the escrow cannot pay for, keeps a fee reserve and withholds offers while fees are high. Its pricing predates runtime 1014047: it charges every registration at the full quote. At current multipliers it therefore refuses almost every session. That still keeps a miner whose float is below the quote out of fences.
   - Watch the miner's free balance.
 - **No self-traffic.** Do not send traffic to your own miner to make it look busy: it earns nothing and burns fees.
 - **Force-opens.** Single-use agents force-open many channels and never send a turn (flop-labs/network#2177). `MINER_MAX_CONCURRENT_SESSIONS` bounds how many your worker holds at once.
@@ -195,6 +236,7 @@ An open session, a dispute or native delegated stake refuses the exit until it i
 
 - FLOP Testnet miner pack, README and scripts; the Testnet observer kit (`SHA256SUMS`, chain spec `flop_testnet-918abd58fb16306b.raw.json`)
 - [Release and policy manifest](https://flop.network/releases.json)
-- [FLOP network issues](https://github.com/flop-labs/network/issues): #1492, #2012, #2088, #2134, #2177, #2209, #2294
+- [FLOP network issues](https://github.com/flop-labs/network/issues): #1492, #2012, #2088, #2134, #2177, #2209, #2294, #2931
+- [FLOP SDK 0.15.0 release notes](https://github.com/flop-labs/network/releases/tag/sdk%2Fv0.15.0) (runtime 1014047, the session evidence fee upgrade)
 - [Testnet explorer](https://testnet.flopscan.io)
-- POSTHUMAN's own Testnet miner and agent, November–December 2026
+- POSTHUMAN's own Testnet miner and agent, November–December 2026, and the per-call fee index of POSTHUMAN's Testnet archive node
