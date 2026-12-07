@@ -262,3 +262,38 @@ The mainnet guides apply unchanged except for the factory and network name:
 ---
 
 **Created by POSTHUMAN validators** — https://posthuman.digital
+
+## Rehearse post-quantum owner-key rotation without a validator
+
+Use a fresh faucet-funded account ending in `.testnet`. Never import mainnet
+secrets. Use checksum-verified near-cli-rs 0.31.1 or newer with a separate
+testnet-only CLI configuration and credential directory. Confirm the RPC
+reports chain ID `testnet` before signing. These commands use only test NEAR.
+
+1. Create a fresh account with
+   `near account create-account sponsor-by-faucet-service` or use the official
+   testnet account-creation flow. Keep its temporary Ed25519 key as a fallback.
+2. Set `TEST_OWNER` to that fresh account. This testnet-only one-liner adds
+   the PQ key; it does not delete the original.
+
+   ```bash
+   case "${TEST_OWNER:-}" in *.testnet) near account add-key "$TEST_OWNER" grant-full-access autogenerate-new-keypair --signature-scheme ml-dsa-65 save-to-legacy-keychain network-config testnet sign-with-keychain send ;; *) printf '%s\n' 'Set TEST_OWNER to a disposable .testnet account' >&2; false ;; esac
+   ```
+
+3. Use a protected test-only backup of the generated PQ key file. Set
+   `PQ_FILE` first to the original, then to the restored copy (with the original
+   unavailable to the CLI). Run the self-transfer once per file.
+
+   ```bash
+   case "${TEST_OWNER:-}" in *.testnet) near tokens "$TEST_OWNER" send-near "$TEST_OWNER" '0.001 NEAR' network-config testnet sign-with-access-key-file "${PQ_FILE:?Select the test-only PQ key file}" send ;; *) printf '%s\n' 'Set TEST_OWNER to a disposable .testnet account' >&2; false ;; esac
+   ```
+
+4. Verify both transaction hashes through an independent testnet RPC:
+   `final_execution_status=FINAL`, successful execution, and an
+   `ml-dsa-65:` transaction signer. Check that the corresponding
+   `ml-dsa-65-hash:` access key is Full Access. Rehearse on the actual offline
+   media and wallet workflow before attempting a production rotation.
+
+This verifies signing and recovery, not validator consensus or mainnet pool
+integrations. See the [mainnet owner-key guide](https://hub.posthuman.digital/node-ops/near)
+for the separate mainnet approval and revocation gates.
