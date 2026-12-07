@@ -113,3 +113,54 @@ re-synced; the key files are not.
 - **Create validator** — key rotation procedure on the pool contract
 - **Security** — host hardening and RPC exposure
 - **Installation guide** — where these files are created
+
+## Rotate the pool owner's Full Access key to ML-DSA-65
+
+This rotates an **account access key**, not the validator's consensus key.
+Do not edit `validator_key.json`, change the pool staking key or restart
+`neard`. Perform signing on a trusted operator workstation, never on the
+validator or in the Hub. This is separate from any NEAR protocol upgrade.
+
+1. Resolve the pool owner via the pool contract's `get_owner_id` on the intended
+   chain. Inventory the owner's Full Access and scoped Function Call keys.
+   Check which integrations require existing keys; do not revoke an integration
+   key without verifying its dependency. Check for contract-based custody or
+   multisig before using a direct Full Access workflow.
+2. Use official near-cli-rs 0.31.1 or later with ML-DSA-65 support. Verify the
+   release artifact and the RPC's chain ID. Rehearse on a disposable testnet
+   account first; a testnet validator is not needed. If your hardware wallet
+   cannot sign ML-DSA-65, do not export a hardware-backed seed into software.
+3. On mainnet, separately approve adding the replacement key with the existing
+   owner signer. The following example assumes the current signer is available in
+   the local keychain. Check the transaction preview for the exact owner and
+   network; the command broadcasts when run.
+
+   ```bash
+   near account add-key "${OWNER:?Set the verified mainnet owner account}" grant-full-access autogenerate-new-keypair --signature-scheme ml-dsa-65 save-to-legacy-keychain network-config mainnet sign-with-keychain send
+   ```
+
+4. Verify the new `ml-dsa-65-hash:` Full Access key in finalized chain state.
+   The CLI-generated key file is secret material, not a mnemonic. Protect it
+   with restrictive permissions and make two encrypted offline copies. Restore
+   one independently and explicitly select the restored file with
+   `sign-with-access-key-file` for an approved low-value test transaction.
+   Confirm final success and that the transaction signer is `ml-dsa-65:` and
+   matches the newly added key. A keychain fallback to Ed25519 is not proof.
+5. Only after recovery and integration checks pass, separately approve revoking
+   the exact obsolete Full Access public key. Sign that action with the proven
+   replacement. Re-read finalized access keys and confirm the replacement
+   remains Full Access, the old key is absent, and required Function Call keys
+   remain. If any check fails before revocation, stop and retain the original
+   authorized key. Do not combine add and revoke in a one-liner.
+
+An owner with both PQ and classical Full Access keys has added PQ access but
+has not removed the classical authorization path. An owner-key marker is not a
+claim about consensus signing, private custody or end-to-end account security.
+For an external mainnet overview, see the **PQ Key** column in the
+[Stake Manager validator directory](https://near.stake-manager.net/validators/).
+Treat it as a third-party observation; verify consequential claims from
+finalized owner access keys. A missing marker is not proof of no PQ key.
+
+References: [NEAR CLI releases](https://github.com/near/near-cli-rs/releases),
+[NEAR post-quantum signatures](https://github.com/near/nearcore/blob/master/docs/architecture/how/post_quantum_signatures.md),
+[validator owner-key guidance](https://near.stake-manager.net/validator-security/).
