@@ -318,24 +318,10 @@ Consensus node recovery:
 9. Verify chain ID, height progression, `catching_up=false`, logs,
    local/public gap, and validator signing if applicable.
 
-POSTHUMAN consensus snapshot, when selected by the operator:
-
-~~~bash
-export CELESTIA_HOME="$HOME/.celestia-app"
-export SERVICE_NAME="celestia-appd"
-
-sudo systemctl stop "$SERVICE_NAME"
-cp "$CELESTIA_HOME/data/priv_validator_state.json" \
-   "$CELESTIA_HOME/priv_validator_state.json.backup"
-rm -rf "$CELESTIA_HOME/data"
-
-curl -fL https://snapshots.posthuman.digital/celestia-mainnet/snapshot-latest.tar.lz4 | \
-  lz4 -dc | tar -xf - -C "$CELESTIA_HOME"
-
-mv "$CELESTIA_HOME/priv_validator_state.json.backup" \
-   "$CELESTIA_HOME/data/priv_validator_state.json"
-sudo systemctl restart "$SERVICE_NAME"
-~~~
+For the POSTHUMAN consensus snapshot, follow the
+[mainnet snapshot guide](/chains/celestia?tab=snapshots). Download and validate
+the archive before stopping the node. Preserve the newest local signer state
+and do not restore the archive's signer-state file onto a validator.
 
 Bridge/full/light recovery:
 

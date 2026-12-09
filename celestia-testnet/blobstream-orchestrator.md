@@ -8,7 +8,7 @@ current Mocha-5 deployment status is blocked by the compatibility gate below.
 
 ## Current app context — deployment still blocked
 
-Mocha-5 runs protocol app `11` via the `v11.0.0-mocha` multiplexer. App v11
+Mocha-5 runs protocol app `11` via the `v11.0.1-mocha` multiplexer. App v11
 activated at **2760281**; the app v10 height **1082619** is historical. See
 [App upgrade](/chains/celestia-testnet?tab=multiplexer). The v9 source analysis
 below is historical and is **not** proof of current-app compatibility. No

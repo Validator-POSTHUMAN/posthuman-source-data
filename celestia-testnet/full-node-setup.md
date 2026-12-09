@@ -22,8 +22,8 @@ validator is a consensus full node with an active consensus signer.
 
 Current Mocha reference:
 
-- celestia-app: `v11.0.0-mocha` (checked 2026-11-25)
-- Commit: `58be8ae90d00518800df5506b3a1e988f009c1c6`
+- celestia-app: `v11.0.1-mocha` (checked 2026-12-09)
+- Commit: `474efba06c1b08899ed8b7153ca4e302c17b0ad5`
 - App v10 activated at **1082619**; current protocol app version is `11`.
 - [Upgrade order, checks and fork/migration rollback boundaries](/chains/celestia-testnet?tab=multiplexer).
 - Home must be a dedicated Mocha-5 path, such as

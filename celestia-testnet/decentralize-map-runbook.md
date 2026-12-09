@@ -5,7 +5,7 @@ as historical data, not as Mocha-5 infrastructure or a current health source.
 Do not relabel its records, combine them with Mocha-5, or run the legacy
 collector/deploy wrapper as part of an app upgrade.
 
-Current Mocha-5 app: **v11.0.0-mocha**; app v11 activated at **2760281**; app v10 height **1082619** is historical.
+Current Mocha-5 app: **v11.0.1-mocha**; app v11 activated at **2760281**; app v10 height **1082619** is historical.
 See the [node-ops index](https://github.com/Validator-POSTHUMAN/posthuman-source-data/blob/main/celestia-testnet/links.md) and [app upgrade guide](/chains/celestia-testnet?tab=multiplexer).
 
 ## Historical artifacts

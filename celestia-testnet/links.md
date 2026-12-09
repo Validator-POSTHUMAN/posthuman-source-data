@@ -1,6 +1,6 @@
 # Celestia Mocha-5 — Node Operations Index
 
-**Checked 2026-11-25:** live Mocha-5 app `v11.0.0-mocha`, protocol app `11`.
+**Checked 2026-12-09:** ITRocket Mocha-5 RPC reports `v11.0.1-mocha`, protocol app `11`.
 The app-v10 activation at height **1082619** is historical. DA-node guides
 have separately pinned releases; verify them against current upstream before
 installing. Mainnet and retired Mocha-4 are separate networks.
