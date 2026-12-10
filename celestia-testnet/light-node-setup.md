@@ -18,7 +18,7 @@ Fibre needs a configured Mocha core endpoint running **celestia-app v10** with
 `x/fibre` and `x/valaddr`; it is unavailable without a core endpoint. Installing
 a v10 wrapper before activation does not mean these v10 modules are active.
 
-The Mocha-5 app runs `v11.0.0-mocha`; app v11 activated at **2760281**; app v10 height **1082619** is historical. See
+The Mocha-5 app runs `v11.0.1-mocha`; app v11 activated at **2760281**; app v10 height **1082619** is historical. See
 [App upgrade and rollback boundaries](/chains/celestia-testnet?tab=multiplexer). This is not a mainnet
 version recommendation. Fibre/escrow activation requires a **separate operator
 decision** covering custody, funding, exposure and provider dependencies.

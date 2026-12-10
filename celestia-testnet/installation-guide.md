@@ -3,10 +3,10 @@
 For a **new non-running** Mocha-5 app node. Existing nodes must follow
 [App upgrade and multiplexer](/chains/celestia-testnet?tab=multiplexer), not reinitialize their home.
 
-**Checked 2026-11-25:** live Mocha-5 reports app version `11` and binary
-`11.0.0-mocha`. The official `v11.0.0-mocha` tag is marked pre-release and is
-verified on the public zero-power RPC. It resolves to commit
-`58be8ae90d00518800df5506b3a1e988f009c1c6`. Use the **Mocha** archive,
+**Checked 2026-12-09:** live Mocha-5 reports app version `11` and binary
+`11.0.1-mocha`. The official `v11.0.1-mocha` tag is marked pre-release and is
+confirmed on the ITRocket RPC. It resolves to commit
+`474efba06c1b08899ed8b7153ca4e302c17b0ad5`. Use the **Mocha** archive,
 not the mainnet archive. App v11 activated at height `2760281`; the historical
 app-v10 activation was height `1082619`. Never reuse Mocha-4 data or snapshots.
 
@@ -42,7 +42,7 @@ Prefer the checksum-verified official **Mocha** multiplexer archive and staging
 commands in [App upgrade and multiplexer](/chains/celestia-testnet?tab=multiplexer). Do not substitute
 the mainnet archive or Cosmovisor for this app upgrade.
 
-If building from source, install Go **1.26.10** through trusted distribution
+If building from source, install Go **1.26.11** through trusted distribution
 channels and verify `go version`. Do not reuse the old v9 toolchain assumption.
 
 ## 3. Build from the pinned source (alternative to the official archive)
@@ -51,9 +51,9 @@ Use a new staging directory without deleting or replacing another checkout:
 
 ```bash
 set -eu
-VERSION="v11.0.0-mocha"
-APP_COMMIT="58be8ae90d00518800df5506b3a1e988f009c1c6"
-test "$(go env GOVERSION)" = "go1.26.10"
+VERSION="v11.0.1-mocha"
+APP_COMMIT="474efba06c1b08899ed8b7153ca4e302c17b0ad5"
+test "$(go env GOVERSION)" = "go1.26.11"
 BUILD_ROOT="$(mktemp -d -p /tmp celestia-app-build.XXXXXX)"
 git clone --filter=blob:none --depth 1 --branch "$VERSION" \
   https://github.com/celestiaorg/celestia-app.git "$BUILD_ROOT/src"
@@ -62,7 +62,7 @@ make -C "$BUILD_ROOT/src" build
 "$BUILD_ROOT/src/build/celestia-appd" version --long
 ```
 
-Require `11.0.0-mocha`, the pinned commit and the `multiplexer` build tag.
+Require `11.0.1-mocha`, the pinned commit and the `multiplexer` build tag.
 Review the embedded historical assets as described in the upgrade guide.
 Only after review, install the binary for this **new non-running** node;
 existing nodes use the controlled upgrade workflow instead of this command:
@@ -370,4 +370,4 @@ installation or retirement steps as a database or signer-state rollback.
 
 ---
 
-**Last checked**: 2026-11-25 | v11.0.0-mocha | Active app: 11 | App v11 height: 2760281 | App v10 height: 1082619 (historical) | Chain ID: mocha-5
+**Last checked**: 2026-12-09 | v11.0.1-mocha | Active app: 11 | App v11 height: 2760281 | App v10 height: 1082619 (historical) | Chain ID: mocha-5

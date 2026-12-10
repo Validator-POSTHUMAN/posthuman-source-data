@@ -7,7 +7,7 @@ Do not reuse Mocha-4 databases, snapshots, homes or signer state on Mocha-5.
 
 ## Current Mocha-5 documentation
 
-- Current app binary: **v11.0.0-mocha**; active protocol app **11**, v11 activation height **2760281** (v10 height **1082619** is historical).
+- Current app binary: **v11.0.1-mocha**; active protocol app **11**, v11 activation height **2760281** (v10 height **1082619** is historical).
 - [New-node installation](/chains/celestia-testnet?tab=installation-guide).
 - [Existing-node upgrade and multiplexer](/chains/celestia-testnet?tab=multiplexer).
 - [Snapshot provenance and recovery boundaries](/chains/celestia-testnet?tab=snapshots).
