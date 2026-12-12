@@ -21,11 +21,56 @@ This guide follows the official **Testnet miner pack** and adds the checks POSTH
 - **Open nothing else.** The session port 8645 and the model backend stay on loopback.
 - **Outbound.** The host must reach the RPC, the mailbox and the **DA endpoints**. If an outbound firewall blocks DA, `/session/close` cannot publish evidence, and no session settles.
 
-Run everything as root from the pack directory (mode 0700). Verify the pack tarball's SHA256 against the published value before you unpack it.
+For the miner, run everything as root from the pack directory (mode 0700). Verify the pack tarball's SHA256 against the published value before you unpack it.
 
 ## One-liners
 
-Three POSTHUMAN installers do the routine parts of this guide. They are plain shell scripts, and they fail closed on any mismatch. To read one first, download it and run `bash <file> --help`.
+These POSTHUMAN installers cover the validator, RPC node, miner and agent. They are plain shell scripts, and they fail closed on any mismatch. To read one first, download it and run `bash <file> --help`.
+
+### Validator
+
+Use a dedicated Linux amd64 validator host with Docker 28+, Compose, Node.js 24+, npm, Python 3, curl, jq and flock. Run these commands as the service user with Docker access. For host sizing, ports and the application form, see [Testnet validator](#testnet-validator).
+
+**Before seat confirmation.** Set your advertised public IPv4 in this shell. Start the keyless observer. The installer verifies the official bundle and chain spec, keeps the bundle in `~/flop-testnet-validator` and binds RPC to loopback.
+
+```sh
+read -rp 'Validator public IPv4: ' PUBLIC_IPV4
+curl -fsSL https://hub.posthuman.digital/flop/validator.sh | bash -s -- --observer "$PUBLIC_IPV4"
+```
+
+Once synced, print a receipt comparing the local and public finalized block at a common height. Restart the observer once with its existing volume, then repeat the receipt command when it has peers and the finalized height has advanced. Record both receipts and check TCP 30333 from outside.
+
+```sh
+curl -fsSL https://hub.posthuman.digital/flop/validator.sh | bash -s -- --check
+docker restart flop-testnet-observer
+```
+
+**After FLOP confirms your seat in the application.** If you completed the host check manually on this host, prepare the verified bundle once with the following command. The observer installer already does this. For a join already in progress, continue in its original directory.
+
+```sh
+curl -fsSL https://hub.posthuman.digital/flop/validator.sh | bash -s -- --prepare
+```
+
+For a fresh seat, install the pinned CLI, enable the user service after logout, then stop the host-check observer to release port 30333. Run each line after the previous one succeeds.
+
+```sh
+npm install --prefix "$HOME/.local/share/flop-cli/0.12.1" @flop-labs/cli@0.12.1
+sudo loginctl enable-linger "$(id -un)"
+docker stop flop-testnet-observer
+```
+
+Enter your own public IPv4 and numeric issue number. The join creates the local validator account and authorizes the service to sign registration and session keys after funding. Keep the bundle directory, keys and volumes for the lifetime of this validator.
+
+```sh
+read -rp 'Validator public IPv4: ' PUBLIC_IPV4 && read -rp 'FLOP application issue number: ' ISSUE
+PATH="$HOME/.local/share/flop-cli/0.12.1/node_modules/.bin:$PATH" flop validator join --network testnet --bundle "$HOME/flop-testnet-validator" --public-ip "${PUBLIC_IPV4:?}" --application "flop-labs/network#${ISSUE:?}" --background
+```
+
+Read the local receipt after the service starts. At `awaiting_funding`, follow [Request sponsorship](#request-sponsorship). At `ready_for_promotion`, follow [Confirm readiness for promotion](#confirm-readiness-for-promotion) for the external DA check and final activation evidence.
+
+```sh
+jq '{phase, failedStep, errorClass}' "$HOME/flop-testnet-validator/.join-status.json"
+```
 
 ### RPC node
 
