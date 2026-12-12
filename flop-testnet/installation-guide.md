@@ -1,4 +1,6 @@
-# FLOP Testnet: GPU miner, own RPC node and agent kit
+# FLOP Testnet installation guide
+
+Setting up a validator? Follow the [Testnet validator guide](#testnet-validator) below.
 
 FLOP is a verification layer for AI inference. A **miner** serves one pinned model on its own GPU:
 - a vLLM backend produces TOPLOC proofs;
@@ -79,7 +81,7 @@ The public RPC (`wss://testnet.flop.network`) has been slow (10–15 s per call)
 - `1010 bad signature` on re-broadcasts through a lagging RPC;
 - workers dropping out of discovery.
 
-1. Use FLOP's digest-pinned `node-testnet` image (v0.1.577 at the time of writing; FLOP requires this version of Testnet validators) or the node binary from the Testnet release assets, with the raw chain spec from the same release. Check the chain spec against its published `.sha256`, and its genesis against `0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800`. The node one-liner above does all of this.
+1. Use FLOP's digest-pinned `node-testnet` image (check the current pin in the FLOP release) or the node binary from the Testnet release assets, with the raw chain spec from the same release. Check the chain spec against its published `.sha256`, and its genesis against `0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800`. The node one-liner above does all of this.
 2. Run it read-only, with no keys, and with:
    - `--state-pruning archive --blocks-pruning archive`;
    - `--rpc-methods safe`;
@@ -230,6 +232,77 @@ The POSTHUMAN watcher in the agent kit can run this reconcile automatically (`AU
 4. Immediately run `./retire.sh`, then confirm `registered: false` in `miner status`.
 
 An open session, a dispute or native delegated stake refuses the exit until it is resolved. Sponsored stake unbonds over 7 days and returns to the sponsor. A retired miner still counts toward the operator's quota.
+
+## Testnet validator
+
+This walkthrough covers one new Testnet seat through `ready_for_promotion`. POSTHUMAN used this workflow in [operator application #591](https://github.com/flop-labs/network/issues/591). Use your own approved host, public IPv4 and issue number.
+
+### Apply and prepare the validator host
+
+Open an [operator application](https://github.com/flop-labs/network/issues/new?template=operator-application.yml) and select **Testnet** and **validator candidate**. Keep one issue per team per network. Include your team name, requested seat count, provider and region, measured host capacity and current preparation stage.
+
+- Use Linux amd64 on bare metal or a VM backed by a physical host dedicated to your team. Reserve at least **8 physical cores and 32 GB RAM** and provide **1.8 TB of usable local SSD/NVMe storage**. Record the link speed and a fixed public IPv4. FLOP asked POSTHUMAN to demonstrate a 1 Gbps link.
+- Install Node.js 24+, Docker Engine 28+, Docker Compose, `flock`, `curl` and `jq`. Run the validator setup under one service user with Docker access. Check the actual data filesystem with `df -h`, along with `lscpu` and `free -g`.
+- Make TCP **30333** reachable for P2P. After joining, make TCP **7001** reachable for filtered data availability (DA). Keep node RPC **9944**, metrics **9615** and raw DA **7000** private. Host public RPC services for every network on other machines.
+
+See the [FLOP operator prep kit](https://docs.flop.network/testnet-validator-prep/) and the [host requirements in our application](https://github.com/flop-labs/network/issues/591#issuecomment-7364632774).
+
+### Verify a keyless observer
+
+On the proposed host, run the [official Testnet host check](https://docs.flop.network/testnet-validator-prep/#3-run-the-testnet-host-check). It provides the observer command and chain specification checksum. The documented observer image is `node-testnet:v0.1.673`. Compare the release digest and checksum before use. This step needs no validator keys or stake.
+
+1. Confirm that local RPC sees peers, reports `isSyncing: false` and returns the Testnet genesis `0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800`.
+2. Compare a finalized block hash at a common height with [FLOP public Testnet RPC](https://testnet.flop.network).
+3. Restart the observer with its original volume. Confirm the same Peer ID and compare another hash at a higher finalized height.
+4. Test TCP 30333 from outside the host. Post the image digest, genesis, both finalized height/hash pairs with UTC times, Peer ID, P2P multiaddress, and host and reachability evidence in your issue.
+
+Wait for a maintainer to confirm the seat before running the signing setup. [Example host check](https://github.com/flop-labs/network/issues/591#issuecomment-7385588327)
+
+### Join after seat confirmation
+
+For a fresh join, FLOP's prep kit documents **bundle `0.5.0-testnet.5`** and the full npm CLI **`@flop-labs/cli` 0.11.1 or later**. Use the versions specified in your application if FLOP gives you a specific pin. Download the archive and its matching `.sha256` from the [Testnet release](https://github.com/flop-labs/network/releases/tag/testnet/v0.1.0-early.1). Check the archive with `sha256sum -c` before extracting, then run `sha256sum -c SHA256SUMS` inside the extracted bundle. Keep the verified bundle in a dedicated, stable, operator-owned directory.
+
+The following example pins CLI 0.12.1. Run it as the service user.
+
+```sh
+cli_version=0.12.1
+cli_dir="$HOME/.local/share/flop-cli/$cli_version"
+npm install --prefix "$cli_dir" "@flop-labs/cli@$cli_version"
+export PATH="$cli_dir/node_modules/.bin:$PATH"
+flop --version
+sudo loginctl enable-linger "$(id -un)"
+```
+
+Stop the host-check observer to free port 30333. Keep its volume until the new node has synced. Replace the quoted placeholders with your bundle directory, public IPv4 and application number.
+
+```sh
+docker stop flop-testnet-observer
+flop validator join --network testnet \
+  --bundle '/absolute/path/to/validator-public-testnet' \
+  --public-ip '<PUBLIC_IPV4>' \
+  --application 'flop-labs/network#<ISSUE_NUMBER>' \
+  --background
+```
+
+The CLI creates the validator account locally and starts the node. Record the service name printed by the CLI for `journalctl --user -u <SERVICE_NAME>`. To resume an existing join, keep its original directory, account, volumes and journals. Use the new node's Peer ID in your application. [Official join procedure](https://docs.flop.network/testnet-validator-prep/#6-join-after-seat-confirmation)
+
+### Request sponsorship
+
+From the bundle directory, read the sanitized status receipt.
+
+```sh
+jq '{phase, failedStep, errorClass}' .join-status.json
+```
+
+At `awaiting_funding`, post the validator's SS58 address, its new Peer ID, the final P2P multiaddress and confirmation of reserved CPU and RAM in your issue. Keep an encrypted copy of `account.json`, `.env`, the available join request and journal, and the node identity key outside the host. Publish only the public receipt and public identifiers. [Example funding handoff](https://github.com/flop-labs/network/issues/591#issuecomment-7520605532)
+
+Wait for **separate sponsorship approval** in the issue. Then use the bundle's `sponsor-request.mjs` command in `JOIN.md` from the original bundle directory. Run it with `DRY_RUN=1` first and check that it names your SS58 and `https://faucet.flop.network/sponsor/validator`. Run it once without `DRY_RUN` after verification. If FLOP refuses the request, send the status to FLOP for reconciliation before any retry. On the sponsored path, avoid self-funding and manual registration. [Example sponsorship approval and dry-run command](https://github.com/flop-labs/network/issues/591#issuecomment-7537293603)
+
+### Confirm readiness for promotion
+
+After funding finalizes, the join service registers the local session keys and checks the resulting state. At **`ready_for_promotion`**, check that the DA announcement is finalized on-chain and that filtered DA on TCP 7001 is reachable from outside. Post the sanitized status receipt and DA check in the same issue. Update your encrypted recovery copy with the session keystore, the latest join journal and backups of both persistent node and DA volumes. [Example promotion handoff](https://github.com/flop-labs/network/issues/591#issuecomment-7548981728)
+
+FLOP schedules promotion. Report a validator as active only after its SS58 appears in the active set for a finalized session. A queued seat is still waiting for activation. If the node reaches `ready_for_promotion` and its account has not been queued, follow up in the existing application. [FLOP admission and verification](https://docs.flop.network/testnet-validator-prep/#6-join-after-seat-confirmation)
 
 ## Sources
 
