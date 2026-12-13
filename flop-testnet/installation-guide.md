@@ -25,6 +25,8 @@ For the miner, run everything as root from the pack directory (mode 0700). Verif
 
 ## One-liners
 
+Already running a node? Use the [upgrade one-liners](#upgrade-an-existing-node).
+
 These POSTHUMAN installers cover the validator, RPC node, miner and agent. They are plain shell scripts, and they fail closed on any mismatch. To read one first, download it and run `bash <file> --help`.
 
 ### Validator
@@ -348,6 +350,42 @@ Wait for **separate sponsorship approval** in the issue. Then use the bundle's `
 After funding finalizes, the join service registers the local session keys and checks the resulting state. At **`ready_for_promotion`**, check that the DA announcement is finalized on-chain and that filtered DA on TCP 7001 is reachable from outside. Post the sanitized status receipt and DA check in the same issue. Update your encrypted recovery copy with the session keystore, the latest join journal and backups of both persistent node and DA volumes. [Example promotion handoff](https://github.com/flop-labs/network/issues/591#issuecomment-7548981728)
 
 FLOP schedules promotion. Report a validator as active only after its SS58 appears in the active set for a finalized session. A queued seat is still waiting for activation. If the node reaches `ready_for_promotion` and its account has not been queued, follow up in the existing application. [FLOP admission and verification](https://docs.flop.network/testnet-validator-prep/#6-join-after-seat-confirmation)
+
+## Upgrade an existing node
+
+Use these commands on the Docker host for an existing FLOP Testnet Compose installation. This release upgrades the miner worker from 0.1.603 to 0.1.712 and the RPC or validator node from 0.1.577 to 0.1.673. Keep the existing project, configuration, identities and data volumes. Read the [updater source](https://hub.posthuman.digital/flop/upgrade.py) and check the [official release](https://flop.network/releases.json) before use.
+
+Find the running container with `docker ps --format '{{.Names}}'` and set its name in your shell:
+
+```sh
+read -rp 'Running container name: ' CONTAINER
+```
+
+Replace `apply` with `plan` to display the installed and target images. Each command downloads the complete updater, verifies its pinned SHA-256 and then invokes Python 3.9+.
+
+### Miner worker upgrade
+
+Use with a POSTHUMAN escrow gate that supports maintenance mode. For older gates, review the [drain patch](https://hub.posthuman.digital/flop/escrow-gate-drain.patch) and deploy it in a maintenance window before running this command. If your gate has a different name, add `--gate NAME`. The updater pauses admission, keeps turns and closes available, and waits for zero known open channels and zero live chain reservations on two advancing finalized observations. A third party can still open a channel on-chain during the pause. If the wait expires, the worker keeps serving existing sessions and intake stays paused. Check the counts with `miner status`, then retry. A successful upgrade reopens intake if the updater initiated the pause; use `miner resume` for an operator-initiated pause after readiness recovers.
+
+```sh
+( set -eu; f=$(mktemp); trap 'rm -f -- "$f"' EXIT; curl -fsSL https://hub.posthuman.digital/flop/upgrade.py -o "$f"; echo "106942b38492a15474aed233f42bce57ba6db1a6b34f2cb2ca420970f35e5f61  $f" | sha256sum -c -; sudo python3 "$f" miner apply --container "${CONTAINER:?}" )
+```
+
+### Dedicated RPC upgrade
+
+Use this command for a standalone POSTHUMAN RPC node from the node kit. If the RPC serves your own active miner, first run `miner drain --container WORKER`. Replace `--standalone` below with `--worker WORKER --gate GATE`. Resume the miner after verifying that the new RPC is finalizing blocks.
+
+```sh
+( set -eu; f=$(mktemp); trap 'rm -f -- "$f"' EXIT; curl -fsSL https://hub.posthuman.digital/flop/upgrade.py -o "$f"; echo "106942b38492a15474aed233f42bce57ba6db1a6b34f2cb2ca420970f35e5f61  $f" | sha256sum -c -; python3 "$f" rpc apply --container "${CONTAINER:?}" --standalone )
+```
+
+### Validator node upgrade
+
+Run from the validator service account on the host with the existing signing bundle. The supported join phase is `ready_for_promotion`. Only the validator node container is replaced. The updater checks its signing role, RPC mode, mounts, genesis, peers and advancing finality. For an active seat, also check block authorship over the next session. [FLOP validator procedure](https://docs.flop.network/testnet-validator-prep/)
+
+```sh
+( set -eu; f=$(mktemp); trap 'rm -f -- "$f"' EXIT; curl -fsSL https://hub.posthuman.digital/flop/upgrade.py -o "$f"; echo "106942b38492a15474aed233f42bce57ba6db1a6b34f2cb2ca420970f35e5f61  $f" | sha256sum -c -; python3 "$f" validator apply --container "${CONTAINER:?}" )
+```
 
 ## Sources
 
