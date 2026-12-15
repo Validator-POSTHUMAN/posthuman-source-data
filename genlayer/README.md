@@ -1,8 +1,3 @@
-## Notes
+# GenLayer Clarke testnet
 
-### This guide is for full node mode
-### For validator mode, you must also create a validator wallet and configure:
-  - operatorAddress
-  - validatorWalletAddress
-### Do not reuse a generic zkSync Sepolia endpoint in place of the GenLayer upstream RPC
-### Do not set websocket URL to https://...
+See the [installation guide](install-guide.md) for network identity, full-node sync, GenVM, vesting registration and validator activation. The official settlement RPC is not a POSTHUMAN node RPC, and older installers and snapshots are not Clarke-compatible.
