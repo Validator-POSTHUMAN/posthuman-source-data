@@ -2,16 +2,18 @@
   {
     "name": "genlayer",
     "type": "testnet",
-    "title": "GenLayer",
+    "title": "GenLayer Clarke",
     "website": "https://genlayer.com",
     "twitter": "https://x.com/GenLayer",
     "discord": "https://discord.com/invite/genlayerlabs",
     "github": "https://github.com/genlayerlabs",
     "icon": "https://raw.githubusercontent.com/Validator-POSTHUMAN/posthuman-source-data/refs/heads/main/genlayer/genlayer-logo.svg",
     "stake": "",
-    "explorer": "",
-    "chain_id": "asimov-phase5",
-    "endpoints": {},
+    "explorer": "https://scan.testnet-chain.genlayer.com/",
+    "chain_id": "4221",
+    "endpoints": {
+      "json-rpc": "https://rpc.testnet-chain.genlayer.com"
+    },
     "contributions": "Genlayer",
     "generatedServices": [],
     "services": [
@@ -20,7 +22,15 @@
       "useful-commands",
       "monitoring",
       "security-hardening"
-    ]
+    ],
+    "daemon_name": "genlayernode",
+    "codebase": {
+      "git_repo": "https://github.com/genlayerlabs/genlayer-node",
+      "recommended_version": "v0.6.1",
+      "compatible_versions": [
+        "v0.6.1"
+      ]
+    }
   },
   {
     "name": "limonata",

@@ -1,33 +1,11 @@
-## Useful commands
-### Follow logs
+# Clarke checks
 
-```bash
-docker logs -f genlayer-node
+Use the local ops port configured for your node; the upstream default is 9153.
+
+```sh
+genlayernode version
+curl -fsS http://127.0.0.1:9153/health
+curl -fsS http://127.0.0.1:9153/metrics
 ```
 
-### Show running containers
-
-```bash
-docker compose ps
-```
-
-### Restart node
-
-```bash
-docker compose restart genlayer-node
-```
-
-### Recreate stack
-
-```bash
-docker compose down
-docker compose up -d --force-recreate
-```
-
-### Clean data and resync
-
-```bash
-docker compose down
-rm -rf data/node
-docker compose up -d --force-recreate
-```
+Use [Clarke's explorer](https://scan.testnet-chain.genlayer.com/) to verify registration and inspect transactions. For vesting-owned validators, follow the official vesting CLI flow rather than the direct-stake commands.
