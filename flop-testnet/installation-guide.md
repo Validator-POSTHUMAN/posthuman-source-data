@@ -127,30 +127,52 @@ curl -fsSL https://hub.posthuman.digital/flop/miner.sh | sudo bash -s -- \
 
 It **stops before anything that signs**. Creating the account, sponsorship and starting the worker stay with you, as described below. It refuses a non-empty `/opt/flop-miner` that it did not prepare, so it cannot overwrite another miner's keys. Source: [miner kit](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/miner-kit).
 
-### POSTHUMAN worker profile
+### POSTHUMAN worker profile and price modes
 
-The command above opts in to settings tested on a Qwen3-4B worker v0.1.712. Omit `--posthuman-profile` to keep the pack defaults. Check support in your worker build, especially custom forks. This choice can increase fee spending and the minimum deposit clients need.
+The command above opts in to settings tested on a Qwen3-4B worker v0.1.712, in price mode **profit**. Pick another
+mode with `--mode aggressive|cautious|profit|greedy` (it implies the profile). Omit both to keep the pack defaults.
+Check support in your worker build, especially custom forks.
 
-| Worker setting | Value | Effect |
+| Worker setting | profit (default) | Effect |
 | --- | --- | --- |
-| `SESSION_OFFER_MIN_ESCROW_FLOP` | `10` | Minimum escrow in test FLOP |
+| `SESSION_OFFER_MIN_ESCROW_FLOP` | `8.5` | Minimum escrow in test FLOP signed into offers |
+| `SESSION_OFFER_BASE_MINER_FEES_FLOP` | `0` | Turns off the worker's own fee floor (see below) |
+| `MINER_MAX_CONCURRENT_SESSIONS` | `32` | Session slots; the worker sets its capacity rate to `cap / slots` |
 | `SESSION_OFFER_MAX_FEE_MULTIPLIER` | `100` | Maximum fee multiplier for publishing offers, in multiples of the base fee |
-| `SESSION_DA_TIMEOUT_MS` | `300000` | 300 seconds for DA operations that honor this timeout |
+| `SESSION_DA_TIMEOUT_MS` | `600000` | 600 seconds, the worker's maximum, for DA operations (flop-labs/network#3949) |
 
-The kit writes these values under `services.worker.environment` in `docker-compose.local.yml`. Use the generated `./compose.sh` wrapper to include this file. An external POSTHUMAN escrow gate needs `GATE_STATIC_OFFER_FLOOR=10` too. For a new gate pass `--posthuman-profile` to its installer during both preflight and installation. The miner kit does not install a gate. A dynamic fee estimate above the floor can still block offers. A longer timeout can hold a slot longer and does not extend the channel deadline or resolve HTTP 429.
+| Mode | Min escrow | Worker fee floor | Slots | Gate subsidy per session | For |
+| --- | --- | --- | --- | --- | --- |
+| aggressive | 0.1 | off | 32 | 7.5 FLOP | volume; cheap sessions lose fees, large ones pay for them |
+| cautious | 5 | off | 32 | 3 FLOP | about break-even at real fees |
+| profit | 8.5 | off | 32 | 0 | every session pays its own fees by the gate's estimate |
+| greedy | 10 | on | 16 | 0 | fewer, dearer sessions |
+
+- **The worker's own fee floor.** Worker 0.1.712 signs `max(SESSION_OFFER_MIN_ESCROW_FLOP, ceil(SESSION_OFFER_BASE_MINER_FEES_FLOP × multiplier) × SESSION_OFFER_FEE_COVERAGE_MULTIPLE)`. The defaults are 0.05 and 2, which is 10 FLOP at multiplier 100, whatever minimum you set. `SESSION_OFFER_BASE_MINER_FEES_FLOP=0` turns it off.
+- **Slots.** When every slot holds an offer or a session, the worker skips new offers; `standing offer diagnostics` counts them as `capacityBlocked`. On 19 Dec 2026 the Testnet miners with the most settled sessions ran 32 slots (one ran 48).
+- **What the leaders accept.** In the same sample they accepted escrows from 0.11 to 50 FLOP (median 0.8–5 FLOP, a third at 20 FLOP or more).
+- **Run the escrow gate in the same mode.** The kit does not install a gate. The [escrow gate](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/escrow-gate) caps turns per escrow and keeps a fee reserve. Without it, a cheap channel with `sla.maxTurns` 1024 can cost the miner a registration fee per turn. Do not run aggressive or cautious without the gate.
+- **Switching later.** `miner-mode.sh` (one self-contained file) switches the worker and the gate together:
+  ```sh
+  curl -fsSL https://hub.posthuman.digital/flop/miner-mode.sh -o miner-mode.sh
+  bash miner-mode.sh --print-mode aggressive        # read the profile first
+  sudo bash miner-mode.sh aggressive --gate-state /path/to/escrow-gate/state
+  ```
+  It edits the four worker keys wherever your compose files define them, checks the merged config, waits for a quiet moment (90 s without session activity; after 10 min it turns on the gate's drain switch), recreates only the worker and checks that gpu-inventory did not run again. Raising prices moves the gate 25 minutes after the worker, so channels opened on cheap offers already signed are not refused. A new slot count costs one capacity-rate transaction.
+- A longer DA timeout can hold a slot longer. It does not extend the channel deadline or resolve HTTP 429.
 
 **Existing miners.** Image upgrades preserve custom settings. Do not rerun the new-host installer on a working miner. Preview the exact override without root access or host changes:
 
 ```sh
-curl -fsSL https://hub.posthuman.digital/flop/miner.sh | bash -s -- --print-profile
+curl -fsSL https://hub.posthuman.digital/flop/miner.sh | bash -s -- --print-profile [--mode aggressive]
 ```
 
-1. Compare the three keys with your current worker. Back up the active override and any gate configuration. Pause new admissions and check outstanding offers, channels, reservations, pending settlements and signer readiness. Wait for a quiet maintenance window.
-2. Merge the three keys into the existing worker environment, keeping network, ports and DNS settings. Align any separate gate floor using its own deployment tooling. Never replace the whole override with the preview.
-3. For kit installations with the local override already included in `compose.sh`, run the following from the miner directory in a root shell. Check that all three values appear before recreating the worker. For other installations use the original Compose project and file list with the override included last.
+1. Compare the five keys with your current worker, or use `miner-mode.sh`, which does steps 1–3. Back up the active override and any gate configuration. Pause new admissions and check outstanding offers, channels, reservations, pending settlements and signer readiness. Wait for a quiet maintenance window.
+2. Merge the keys into the existing worker environment, keeping network, ports and DNS settings. Align any separate gate floor using its own deployment tooling. Never replace the whole override with the preview.
+3. For kit installations with the local override already included in `compose.sh`, run the following from the miner directory in a root shell. Check that all values appear before recreating the worker. For other installations use the original Compose project and file list with the override included last.
 
 ```sh
-./compose.sh config --format json | jq '.services.worker.environment | {SESSION_OFFER_MIN_ESCROW_FLOP, SESSION_OFFER_MAX_FEE_MULTIPLIER, SESSION_DA_TIMEOUT_MS}'
+./compose.sh config --format json | jq '.services.worker.environment | {SESSION_OFFER_MIN_ESCROW_FLOP, SESSION_OFFER_BASE_MINER_FEES_FLOP, MINER_MAX_CONCURRENT_SESSIONS, SESSION_OFFER_MAX_FEE_MULTIPLIER, SESSION_DA_TIMEOUT_MS}'
 ```
 
 ```sh
@@ -299,7 +321,8 @@ The POSTHUMAN watcher in the agent kit can run this reconcile automatically (`AU
     - TOPLOC evidence cost about 1 FLOP.
   - **Payout.** Settlement pays the miner **85 % of the escrow** (flop-labs/network#2012).
   - **History.** Before runtime 1014047, every registration cost the full quote. A fixed 3.5 FLOP floor drained a miner to zero overnight.
-  - **Escrow gate.** The skill's [dynamic escrow gate](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/escrow-gate) refuses opens and turns the escrow cannot pay for, keeps a fee reserve and withholds offers while fees are high. Its pricing predates runtime 1014047: it charges every registration at the full quote. At current multipliers it therefore refuses almost every session. That still keeps a miner whose float is below the quote out of fences.
+  - **Escrow gate.** The skill's [dynamic escrow gate](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/escrow-gate) refuses opens and turns the escrow cannot pay for, keeps a fee reserve and withholds offers while fees are high. It prices runtime 1014049's fees (a fixed part plus a part per multiplier unit) and holds the up-front evidence quote in reserve.
+  - **Price modes.** `GATE_SUBSIDY_FLOP` sets how many FLOP per session you accept to lose to win volume; it switches off below `GATE_SUBSIDY_MIN_FREE`. The gate re-reads `state/price-mode.json` without a restart. See [POSTHUMAN worker profile and price modes](#posthuman-worker-profile-and-price-modes).
   - Watch the miner's free balance.
 - **No self-traffic.** Do not send traffic to your own miner to make it look busy: it earns nothing and burns fees.
 - **Force-opens.** Single-use agents force-open many channels and never send a turn (flop-labs/network#2177). `MINER_MAX_CONCURRENT_SESSIONS` bounds how many your worker holds at once.
