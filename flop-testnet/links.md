@@ -11,6 +11,7 @@
 - [Source and releases](https://github.com/flop-labs)
 - [POSTHUMAN FLOP skill](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop)
 - [POSTHUMAN FLOP agent kit](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/agent-kit)
+- [POSTHUMAN FLOP Home Assistant kit](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/ha-kit)
 
 FLOP says it has no official Discord, Telegram, Reddit or Medium, and no launched or tradable mainnet token. Treat any other channel or token offer as impersonation.
 

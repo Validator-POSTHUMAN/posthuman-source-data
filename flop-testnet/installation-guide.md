@@ -27,7 +27,7 @@ For the miner, run everything as root from the pack directory (mode 0700). Verif
 
 Already running a node? Use the [upgrade one-liners](#upgrade-an-existing-node).
 
-These POSTHUMAN installers cover the validator, RPC node, miner and agent. They are plain shell scripts, and they fail closed on any mismatch. To read one first, download it and run `bash <file> --help`.
+These POSTHUMAN installers cover the validator, RPC node, miner, agent and Home Assistant monitoring. They are plain shell scripts, and they fail closed on any mismatch. To read one first, download it and run `bash <file> --help`.
 
 ### Validator
 
@@ -197,6 +197,30 @@ curl -fsSL https://hub.posthuman.digital/flop/agent-kit.sh | bash -s -- \
 ```
 
 The installer verifies the SHA-256 of every file it downloads. It never reads or copies your keystore or password, and never signs anything itself. See the [agent kit README](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/agent-kit).
+
+### Home Assistant
+
+Use the ha-kit to watch the miner in [Home Assistant](https://www.home-assistant.io/) (HA). It is read-only: it never signs, restarts or reconfigures the miner, and it publishes no keys, tokens, IPs or log text. It shows:
+- whether the miner is serving, and the signer-fence and calibration state;
+- sessions, acked turns, settles and errors;
+- the miner balance and its 24-hour change;
+- the node height and peers, and the GPU temperature, power and load.
+
+Run it on the miner host as a user with Docker access, without sudo. The first command only shows what it found.
+
+```sh
+curl -fsSL https://hub.posthuman.digital/flop/ha-status.sh | bash -s -- --check
+curl -fsSL https://hub.posthuman.digital/flop/ha-status.sh | bash
+```
+
+The defaults fit the miner and RPC node one-liners above: Compose project `flop-miner-01`, node RPC on `http://127.0.0.1:19944`, and HA in Docker on the network `homeassistant_default`. HA then reads `http://flop-status:9100/status`. If HA runs on another machine, add `--publish <LAN address>:9100 --no-ha-network`; if HA runs in Docker with `network_mode: host`, add `--publish 127.0.0.1:9100 --no-ha-network`. Without your own node, use `--rpc-url https://testnet.flop.network`. `--help` lists all options.
+
+Then add the HA package with the sensors, binary sensors and three alerts ("no acked turn for about 45 minutes", "no fresh status", "signer fenced"):
+1. Download it: `curl -fsSL https://hub.posthuman.digital/flop/ha-flop-miner.yaml -o flop_miner.yaml`.
+2. Copy it into `config/packages/` of HA.
+3. Check the configuration and restart HA.
+
+To remove it, run `curl -fsSL https://hub.posthuman.digital/flop/ha-status.sh | bash -s -- --uninstall`. See the [ha-kit README](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/ha-kit).
 
 ## Own RPC node (recommended)
 
