@@ -1,14 +1,13 @@
 # Celestia Mainnet Snapshot
 
-**Publication resumed — checked 2026-11-25.** Current metadata identifies
-chain `celestia`, height `16219577`, `created_at = 2026-11-25T12:39:47Z`,
-and size `13995807021` bytes. The archive responds to full and range requests.
-The complete 13,995,807,021-byte archive independently matched the published
-SHA-256, passed `lz4 -t`, and its tar listing contained 7,315 members under
-`data/` with no links or unexpected paths (checked 2026-11-25 UTC). These
-integrity checks do **not** prove current-archive restore compatibility. The
-current archive has not passed an end-to-end restore test; validate it on an
-isolated non-signing node before recovery.
+**Publication verified 2026-12-23 UTC.** At that check the archive for
+chain `celestia` was at height `17072230`, created at
+`2026-12-23T12:24:28Z`, and measured `23531235231` bytes. The HTTP size
+matched the metadata, byte ranges worked, and a sample decoded as LZ4/tar.
+The publisher validated the archive and recorded the same SHA-256 as
+`snapshot.json` and `SHA256SUMS`. These checks do not prove an independent
+full public download or an end-to-end restore. Read live metadata for the
+next archive; the URL stays constant while the file rotates.
 
 **Validator-state hazard:** the archive includes `data/priv_validator_state.json`
 reset to height/round/step zero for a disposable zero-power snapshot source.
@@ -43,6 +42,7 @@ POSTHUMAN provides a pruned Celestia consensus-node snapshot for chain ID
 
 - Index: https://snapshots-celestia-mainnet.posthuman.digital/
 - Metadata: https://snapshots-celestia-mainnet.posthuman.digital/snapshot.json
+- Checksums: https://snapshots-celestia-mainnet.posthuman.digital/SHA256SUMS
 - Snapshot file: `https://snapshots-celestia-mainnet.posthuman.digital/snapshot-latest.tar.lz4`
 - Genesis: `https://snapshots-celestia-mainnet.posthuman.digital/genesis.json`
 - Addrbook: `https://snapshots-celestia-mainnet.posthuman.digital/addrbook.json`
@@ -71,8 +71,8 @@ Always compare snapshot metadata with a trusted live RPC before restore:
 **The Quick Restore below remains a non-executable historical reference until
 the current archive passes an isolated non-signing restore test and the
 validator-state handling is separately reviewed.** Publication resuming alone
-does not re-enable this recipe. Use the v11 multiplexer with embedded v10.6.0
-while mainnet is on protocol app 10.
+does not re-enable this recipe. Use the current mainnet app-v11 multiplexer
+from the [installation guide](/chains/celestia?tab=installation-guide).
 
 ```bash
 # The POSTHUMAN candidate you are about to restore.

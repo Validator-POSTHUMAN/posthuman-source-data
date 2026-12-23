@@ -7,10 +7,10 @@ and Mocha-5 network configuration passed the blocked gate in
 consensus chain ID `mocha-5`, DA P2P network `mocha`, and a dedicated
 `-mocha-5` home or store. Any Mocha-4 identity is a hard failure.
 
-## Current v11 watch — checked 2026-12-09
+## Current v11 watch — checked 2026-12-23
 
 The Mocha app passed v11 activation height **2760281** and runs protocol
-app version `11` with binary `v11.0.1-mocha`. A current node reporting app `10` or older
+app version `11` with binary `v11.0.3-mocha`. A current node reporting app `10` or older
 is not healthy. Check process binary, block/AppHash parity, fresh external
 signatures, and the separately operated Fibre server; see
 [Upgrade and rollback](/chains/celestia-testnet?tab=multiplexer). POSTHUMAN runs neither Bridge nor
@@ -60,7 +60,7 @@ Use the dedicated Mocha-5 home:
 - disk, latency, inodes, CPU, memory, clock, and filesystem/pool errors;
 - pending CIP-10 version, tally, and activation height.
 
-```bash
+```text
 systemctl is-active celestia-appd-mocha-5.service
 systemctl show celestia-appd-mocha-5.service \
   -p ActiveState -p SubState -p NRestarts

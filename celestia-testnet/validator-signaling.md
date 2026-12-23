@@ -10,10 +10,10 @@ that transaction's height (approximately 2 days at the source's assumed
 cadence). Mocha is the proving ground: test and observe the release here before
 any mainnet signal.
 
-## Activated v11 and historical v10 — checked 2026-12-09
+## Activated v11 and historical v10 — checked 2026-12-23
 
 App v11 activated at height **2760281**. Live Mocha-5 reports app version
-**11** and binary `v11.0.1-mocha`; do not send a new v11 signal. The earlier
+**11** and binary `v11.0.3-mocha`; do not send a new v11 signal. The earlier
 v10 activation at height **1082619** is historical. The original activation
 target was `v10.2.0-mocha`; it is not the current install target. Follow
 [App upgrade and multiplexer](/chains/celestia-testnet?tab=multiplexer) for the current patch procedure.
@@ -51,7 +51,7 @@ first; do not depend on automatic downloads.
 
 ## Read-only queries
 
-```bash
+```text
 celestia-appd status --home "$MOCHA_5_HOME" | \
   jq -e '.NodeInfo.network == "mocha-5"'
 celestia-appd query signal tally <version> \

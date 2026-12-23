@@ -2,7 +2,7 @@
 
 **Do not use the linked manager for new installs or upgrades.** At the
 2026-10-28 review its source still selected Go `1.24.1`, while the current
-Celestia app source requires Go `1.26.10`; this tab's former v9/DA version
+Celestia app source requires Go `1.26.12`; this tab's former v9/DA version
 matrix and direct execution examples are retired. Use the reviewed
 [consensus installation guide](/chains/celestia?tab=installation-guide),
 [snapshot status](/chains/celestia?tab=snapshots), and upstream release notes until the manager
@@ -17,12 +17,10 @@ https://github.com/Validator-POSTHUMAN/celestia-oneliner
 ## Current version context
 
 - Mainnet chain ID: `celestia`
-- Recommended consensus multiplexer: `v11.0.0`
-- Current protocol app: `10`, served by embedded `v10.6.0` (checked 2026-11-25);
-  installing v11 does not activate protocol app 11
-- App v10 activated at height: `15116658`
+- Recommended consensus multiplexer: `v11.0.3`
+- Current protocol app: `11` (checked 2026-12-23); `v11.0.3` is a rolling patch
 - POSTHUMAN consensus snapshot DB: PebbleDB
-- Source-build Go: `1.26.10`
+- Source-build Go: `1.26.12`
 
 Before installing, verify the live mainnet height and sync state:
 

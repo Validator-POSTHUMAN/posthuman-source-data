@@ -16,8 +16,8 @@ consensus signer.
 
 Current celestia-app mainnet reference:
 
-- Version: `v11.0.0` multiplexer (checked 2026-11-25)
-- Commit: `58be8ae90d00518800df5506b3a1e988f009c1c6`
+- Version: `v11.0.3` multiplexer (checked 2026-12-23)
+- Commit: `b08574da394a8a611aacd83fe0b40d7d0924e0a4`
 - Chain ID: `celestia`
 
 See the [current consensus installation guide](/chains/celestia?tab=installation-guide) before

@@ -577,9 +577,9 @@
     "daemon_name": "celestia-appd",
     "codebase": {
       "git_repo": "https://github.com/celestiaorg/celestia-app",
-      "recommended_version": "v11.0.0",
+      "recommended_version": "v11.0.3",
       "compatible_versions": [
-        "v11.0.0"
+        "v11.0.3"
       ]
     },
     "chain_id": "celestia",
@@ -617,9 +617,9 @@
     "website": "https://celestia.org/",
     "codebase": {
       "git_repo": "https://github.com/celestiaorg/celestia-app",
-      "recommended_version": "v11.0.0-mocha",
+      "recommended_version": "v11.0.3-mocha",
       "compatible_versions": [
-        "v11.0.0-mocha"
+        "v11.0.3-mocha"
       ]
     },
     "chain_name": "celestia-app",
