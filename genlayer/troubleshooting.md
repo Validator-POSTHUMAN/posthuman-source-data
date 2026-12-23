@@ -4,7 +4,7 @@
 - **Wrong deployment:** compare the AddressManager and manifest; chain ID 4221 is shared.
 - **GenVM degraded:** verify inference inside the node and test WebDriver rendering separately.
 - **Pending stake:** keep the synced node running and check the activation epoch and priming; do not re-register or restart solely because stake is pending.
-- **Portal linkage missing:** verify the beneficiary is linked, then ask Deckard about the vesting-owned validator.
+- **Portal linkage missing:** for a vesting-owned validator, verify that the operator wallet is linked in Portal → Manage wallets → Add wallet. If the node is still missing after Portal sync, ask Deckard about the existing validator; do not re-register.
 
 ## Clarke: monitoring or GenVM incidents
 
