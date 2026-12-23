@@ -5,3 +5,9 @@
 - **GenVM degraded:** verify inference inside the node and test WebDriver rendering separately.
 - **Pending stake:** keep the synced node running and check the activation epoch and priming; do not re-register or restart solely because stake is pending.
 - **Portal linkage missing:** verify the beneficiary is linked, then ask Deckard about the vesting-owned validator.
+
+## Clarke: monitoring or GenVM incidents
+
+- **Logs visible but validator metrics missing:** confirm `genlayer_node_info`, native `network="clarke"` and `node` matching the ValidatorWallet. Use the release's default scrape block and verify the identity at the receiver; successful batches alone are insufficient.
+- **WebDriver failing but sync healthy:** inspect the browser and its scoped network guard. Recover only the browser when possible. Confirm a render and a separate successful GenVM web probe before closing.
+- **Pearl returns HTTP 402:** ask the provider to verify per-key credits or Clarke fair-use entitlement. Include UTC time, model ID and redacted HTTP status. Never include API keys, and do not treat an inference error as a reason to reset node state.

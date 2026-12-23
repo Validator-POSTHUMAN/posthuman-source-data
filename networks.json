@@ -21,7 +21,9 @@
       "troubleshooting",
       "useful-commands",
       "monitoring",
-      "security-hardening"
+      "security-hardening",
+      "skill",
+      "one-liner"
     ],
     "daemon_name": "genlayernode",
     "codebase": {
