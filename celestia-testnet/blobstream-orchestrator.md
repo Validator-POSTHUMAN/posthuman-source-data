@@ -8,7 +8,7 @@ current Mocha-5 deployment status is blocked by the compatibility gate below.
 
 ## Current app context — deployment still blocked
 
-Mocha-5 runs protocol app `11` via the `v11.0.1-mocha` multiplexer. App v11
+Mocha-5 runs protocol app `11` via the `v11.0.3-mocha` multiplexer. App v11
 activated at **2760281**; the app v10 height **1082619** is historical. See
 [App upgrade](/chains/celestia-testnet?tab=multiplexer). The v9 source analysis
 below is historical and is **not** proof of current-app compatibility. No
@@ -64,7 +64,7 @@ selected binary, do not run the service.
 The current consensus binary can establish Mocha-5 identity, but it cannot run
 the stale `query blobstream` command:
 
-```bash
+```text
 celestia-appd status --home "$MOCHA_5_HOME" \
   --node <trusted-mocha-5-rpc> | \
   jq -e '.NodeInfo.network == "mocha-5"'
@@ -116,7 +116,7 @@ explicitly confirms it.
 
 ## Health verification
 
-```bash
+```text
 systemctl is-active blobstream-orchestrator-mocha-5.service
 ss -lntp | grep ':30000'
 celestia-appd status --home "$MOCHA_5_HOME" \

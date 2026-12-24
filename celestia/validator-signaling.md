@@ -1,5 +1,7 @@
 # Celestia Mainnet Validator Upgrade Signaling
 
+Mainnet already runs protocol app `11`. The `v11.0.3` rolling patch does not change it; do not send a new readiness signal for this patch.
+
 Celestia uses CIP-10 in-protocol upgrade signaling for application versions
 `v3` and later. Validators signal readiness for an application version; the
 threshold is **5/6 of total voting power**, not 5/6 of validator count.
@@ -38,7 +40,7 @@ staged and verified before signaling. Do not rely on an automatic binary fetch.
 Replace `<version>` with the integer application version from the official
 announcement.
 
-```bash
+```text
 celestia-appd query signal tally <version> \
   --node <trusted-mainnet-rpc>
 celestia-appd query signal missing-validators <version> \

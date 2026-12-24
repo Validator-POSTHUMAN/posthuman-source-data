@@ -5,19 +5,18 @@ chain ID `celestia`.
 
 ## Current Versions
 
-- Recommended consensus multiplexer: `v11.0.0`, commit
-  `58be8ae90d00518800df5506b3a1e988f009c1c6`.
-- Live mainnet protocol app: `10` (checked 2026-11-25), served by embedded
-  `v10.6.0`; app v10 activated at height `15116658`. Installing the v11
-  multiplexer does not activate protocol app 11. Query the pending plan before
-  any separately approved signaling action; do not invent an activation date.
-- Go for source builds: `1.26.10`.
+- Recommended consensus multiplexer: `v11.0.3`, commit
+  `b08574da394a8a611aacd83fe0b40d7d0924e0a4`.
+- Live mainnet protocol app: `11` (checked 2026-12-23). The public
+  POSTHUMAN RPC still reported binary `11.0.0` at that check.
+  `v11.0.3` is the recommended rolling patch, not a protocol upgrade.
+- Go for source builds: `1.26.12`.
 - POSTHUMAN PebbleDB snapshot publication has resumed; the current archive has
   no end-to-end restore proof. Verify metadata and follow [Snapshots](/chains/celestia?tab=snapshots).
 
-Use the official `v11.0.0` multiplexer for new installs and recoveries, not a
+Use the official `v11.0.3` multiplexer for new installs and recoveries, not a
 v9-only binary. For an existing node, preserve its home and signing state.
-See the [official v11.0.0 release](https://github.com/celestiaorg/celestia-app/releases/tag/v11.0.0).
+See the [official v11.0.3 release](https://github.com/celestiaorg/celestia-app/releases/tag/v11.0.3).
 
 Check live network state before choosing the binary:
 
@@ -52,7 +51,7 @@ for a new, non-running node; do not reinitialize an existing signer.
 
 ```bash
 set -eu
-APP_VERSION="v11.0.0"
+APP_VERSION="v11.0.3"
 
 STAGE_DIR="$(mktemp -d -p /tmp celestia-app-release.XXXXXX)"
 cd "$STAGE_DIR"
@@ -71,10 +70,10 @@ sudo install -m 0755 celestia-appd /usr/local/bin/celestia-appd
 celestia-appd version --long
 ```
 
-Require version `11.0.0`, commit
-`58be8ae90d00518800df5506b3a1e988f009c1c6` and the multiplexer build
+Require version `11.0.3`, commit
+`b08574da394a8a611aacd83fe0b40d7d0924e0a4` and the multiplexer build
 tag. Published Linux x86_64 archive SHA-256:
-`838fe33955eab14ac6ff666fced29c851e5f5d8083528cf7f71b7e0a06dda32f`.
+`7e888e91ec9186e1a7def88f8a561c4a5aa5b861d93cddc84d15d48310a9d458`.
 Verify the executable path before starting a service.
 
 ## 3. Initialize

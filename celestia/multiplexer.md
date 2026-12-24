@@ -9,16 +9,16 @@ observes `AppVersion` changes and switches application execution without a
 whole-binary swap at the upgrade boundary. The normal operator entry point
 remains `celestia-appd start`; there is no separate multiplexer service.
 
-## Current official pin (checked 2026-11-25)
+## Current official pin (checked 2026-12-23)
 
 | Item | Mainnet value |
 | --- | --- |
 | Chain ID | `celestia` |
-| Release tag | `v11.0.0` |
-| Git commit | `58be8ae90d00518800df5506b3a1e988f009c1c6` |
-| Protocol app version | `10`, embedded app `v10.6.0` (checked 2026-11-25); v11 installation is not activation |
+| Release tag | `v11.0.3` |
+| Git commit | `b08574da394a8a611aacd83fe0b40d7d0924e0a4` |
+| Protocol app version | `11` (checked 2026-12-23); this patch does not change it |
 | Source module | `github.com/celestiaorg/celestia-app/v11` |
-| Source-build Go version | `1.26.10` |
+| Source-build Go version | `1.26.12` |
 | Linux runtime floor | glibc `2.38` or later; Ubuntu 24.04 or equivalent |
 | Supported release architectures | Linux and macOS, `amd64` and `arm64` |
 
@@ -26,9 +26,10 @@ The official mainnet and Mocha release tags point to the same commit, but use
 the network-specific tag and chain identity. Do not substitute the Mocha tag
 for a mainnet release procedure.
 
-The v11 multiplexer embeds `v10.6.0` for pre-v11 heights. Mainnet still reports
-`/abci_info` version `10.6.0` / app `10`; use `version --long` on the process
-binary to verify the installed v11 release. Recheck live state before upgrades.
+The v11 multiplexer embeds `v10.6.0` for pre-v11 heights. On 2026-12-23
+the POSTHUMAN public RPC reported binary `11.0.0` and active app `11`.
+Use `version --long` on the process binary to verify the installed release.
+No coordinated height or signaling is required for this patch.
 
 At the historical `v9.0.6` commit, the multiplexer build embedded these app
 binaries (not a current release asset manifest):
@@ -67,8 +68,8 @@ its metadata before activation.
 ```bash
 set -eu
 
-APP_TAG="v11.0.0"
-APP_COMMIT="58be8ae90d00518800df5506b3a1e988f009c1c6"
+APP_TAG="v11.0.3"
+APP_COMMIT="b08574da394a8a611aacd83fe0b40d7d0924e0a4"
 
 case "$(uname -m)" in
   x86_64) ASSET="celestia-app_Linux_x86_64.tar.gz" ;;
@@ -100,12 +101,12 @@ printf 'Expected commit: %s\n' "$APP_COMMIT"
 printf 'Staged binary: %s\n' "$STAGE/unpacked/celestia-appd"
 ```
 
-Confirm the reported version is `11.0.0`, the commit is the pinned commit, and
+Confirm the reported version is `11.0.3`, the commit is the pinned commit, and
 the build tags include `multiplexer`. Keep the staged artifact until review is
 complete. Installing it into the active binary path and restarting the node are
 separate, approval-controlled operations.
 
-For a source build, pin both tag and commit and use Go `1.26.10`. Review the
+For a source build, pin both tag and commit and use Go `1.26.12`. Review the
 current tag's embedding dependency path and verify historical assets before
 treating a locally built binary as production-ready.
 
@@ -134,8 +135,8 @@ The effective configuration must satisfy both conditions:
 2. The ABCI client `proxy_app` and ABCI server `address` values match. Upstream
    documents `tcp://127.0.0.1:36658` as the multiplexer default pair.
 
-Keep these internal endpoints on loopback unless an explicit protected design
-requires otherwise. A mismatch is a startup blocker, not a reason to alter
+Keep these internal endpoints on loopback. In `v11.0.3`, embedded app listeners
+are forced to loopback or a Unix socket. A mismatch is a startup blocker, not a reason to alter
 consensus data.
 
 ## Upgrade and recovery gate
@@ -144,7 +145,7 @@ Before changing an existing validator:
 
 1. Verify the exact mainnet home, service, current binary path, version, commit,
    build tags, and chain ID.
-2. Confirm app version `10`, active release notes and current chain head.
+2. Confirm app version `11`, active release notes and current chain head.
 3. Preserve configuration, the consensus signer, and the newest
    `priv_validator_state.json` through the approved backup process.
 4. Prove the same consensus key cannot sign from another host or service.
@@ -214,4 +215,4 @@ Historical implementation evidence reviewed from celestia-app tag `v9.0.6`, comm
 - `internal/embedding/data.go`
 - `docs/release-notes/release-notes.md`
 
-Current release and checksums: [official v11.0.0 mainnet release](https://github.com/celestiaorg/celestia-app/releases/tag/v11.0.0).
+Current release and checksums: [official v11.0.3 mainnet release](https://github.com/celestiaorg/celestia-app/releases/tag/v11.0.3).

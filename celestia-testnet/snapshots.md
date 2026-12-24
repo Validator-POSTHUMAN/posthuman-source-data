@@ -4,11 +4,14 @@
 **DB backend:** PebbleDB
 **Provider:** ITRocket (external)
 
-**Checked 2026-12-09:** ITRocket reported archive height `3375615` and
-binary `11.0.1-mocha` (protocol app `11`). The full download matched its
-published SHA-256; no restore was performed. Re-read metadata before each
-use; the exact filename changes each cycle. This is not a POSTHUMAN-operated
-snapshot.
+**Checked 2026-12-23 UTC:** ITRocket published archive height `3798452`
+for Mocha-5, with binary `11.0.3-mocha` (protocol app `11`), at about
+19:37 UTC. The complete `646399351`-byte download matched the published
+SHA-256, passed `lz4 -t`, and had 203 regular file/directory entries under
+`data/`. It contains `data/priv_validator_state.json`; never restore that
+entry onto a signer. No end-to-end restore was performed. Re-read metadata
+before each use: the exact filename changes each cycle. This is not a
+POSTHUMAN-operated snapshot.
 
 ## Current source
 

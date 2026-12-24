@@ -18,7 +18,7 @@ Fibre needs a configured Mocha core endpoint running **celestia-app v10** with
 `x/fibre` and `x/valaddr`; it is unavailable without a core endpoint. Installing
 a v10 wrapper before activation does not mean these v10 modules are active.
 
-The Mocha-5 app runs `v11.0.1-mocha`; app v11 activated at **2760281**; app v10 height **1082619** is historical. See
+The Mocha-5 app runs `v11.0.3-mocha`; app v11 activated at **2760281**; app v10 height **1082619** is historical. See
 [App upgrade and rollback boundaries](/chains/celestia-testnet?tab=multiplexer). This is not a mainnet
 version recommendation. Fibre/escrow activation requires a **separate operator
 decision** covering custody, funding, exposure and provider dependencies.
@@ -85,7 +85,7 @@ Binary activation and service restart are separate approval-controlled steps.
 Verify the proposed consensus endpoint reports `mocha-5`. Add `--core.tls` only
 when the endpoint supports TLS.
 
-```bash
+```text
 celestia-appd status --node <consensus-rpc-url> | \
   jq -e '.NodeInfo.network == "mocha-5"'
 
