@@ -26,8 +26,8 @@ The official mainnet and Mocha release tags point to the same commit, but use
 the network-specific tag and chain identity. Do not substitute the Mocha tag
 for a mainnet release procedure.
 
-The v11 multiplexer embeds `v10.6.0` for pre-v11 heights. On 2026-12-23
-the POSTHUMAN public RPC reported binary `11.0.0` and active app `11`.
+The v11 multiplexer embeds `v10.6.0` for pre-v11 heights. The POSTHUMAN
+public RPC runs the pinned release with active app `11` (checked 2026-12-27).
 Use `version --long` on the process binary to verify the installed release.
 No coordinated height or signaling is required for this patch.
 
