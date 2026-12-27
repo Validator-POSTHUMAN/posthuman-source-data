@@ -15,7 +15,7 @@ port, firewall rule, key, escrow, or transaction.
 Historical `v0.34.2-mocha` added a built-in Fibre client and the `fibre` JSON-RPC namespace
 on **Bridge and Light** nodes. The namespace includes Submit, Upload,
 Download, Deposit, Withdraw, QueryEscrowAccount, and PendingWithdrawals.
-Fibre needs a configured Mocha core endpoint running **celestia-app v10** with
+Fibre needs a configured Mocha core endpoint running **celestia-app v10 or later** with
 `x/fibre` and `x/valaddr`; it is unavailable without a core endpoint. Installing
 a v10 wrapper before activation does not mean these v10 modules are active.
 

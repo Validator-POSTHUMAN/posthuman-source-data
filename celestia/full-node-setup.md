@@ -22,7 +22,7 @@ Current celestia-app mainnet reference:
 
 See the [current consensus installation guide](/chains/celestia?tab=installation-guide) before
 using an app binary or snapshot. The old v9-only build is not a recovery
-target after app-v10 activation.
+target: mainnet runs app v11.
 
 | Consensus profile | CPU | Memory | NVMe | Network |
 | --- | ---: | ---: | ---: | ---: |

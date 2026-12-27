@@ -7,9 +7,8 @@ chain ID `celestia`.
 
 - Recommended consensus multiplexer: `v11.0.3`, commit
   `b08574da394a8a611aacd83fe0b40d7d0924e0a4`.
-- Live mainnet protocol app: `11` (checked 2026-12-23). The public
-  POSTHUMAN RPC still reported binary `11.0.0` at that check.
-  `v11.0.3` is the recommended rolling patch, not a protocol upgrade.
+- Live mainnet protocol app: `11`. The public POSTHUMAN RPC runs this
+  release (checked 2026-12-27). It is a rolling patch, not a protocol upgrade.
 - Go for source builds: `1.26.12`.
 - POSTHUMAN PebbleDB snapshot publication has resumed; the current archive has
   no end-to-end restore proof. Verify metadata and follow [Snapshots](/chains/celestia?tab=snapshots).
