@@ -222,6 +222,49 @@ Then add the HA package with the sensors, binary sensors and three alerts ("no a
 
 To remove it, run `curl -fsSL https://hub.posthuman.digital/flop/ha-status.sh | bash -s -- --uninstall`. See the [ha-kit README](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/main/flop/ha-kit).
 
+### Worker patch for a congested Testnet
+
+When Testnet blocks are full, worker v0.1.865 loses most sessions:
+- its transactions expire in the pool, and the node answers `1010: bad signature` for dead mortal transactions;
+- a fenced expired nonce blocks every transaction after it;
+- a session with a blocked signer slot cannot settle, so it earns no Gn.
+
+The POSTHUMAN worker patch is **unofficial** (FLOP has not reviewed it). It runs only on the digest-pinned v0.1.865 image. It:
+- reuses the nonce of an expired fenced attempt (a port of the v0.1.898 allocator);
+- sizes the mortal era to the finality lag (16 to 256 blocks);
+- sends session evidence registrations as `utility.forceBatch` of up to 24;
+- adds a tip with an hourly budget.
+
+A leaders offer (many turns at a low escrow, with the miner paying the fees) is optional and off by default.
+
+On one Testnet miner (28 Dec 2026), 24 of 44 channels opened in 2.5 h settled with the patch, against 1 of 11 before it. About half of the batches are still not confirmed.
+
+The kit is several files, so get it at the reviewed commit and run the tests first:
+
+```sh
+git clone https://github.com/Validator-POSTHUMAN/AI-skills-for-networks.git && cd AI-skills-for-networks
+git checkout 9128e0aefc9db45ce2cd00779d75e9ee7f9720f8 && cd flop/worker-patch
+node test/t-patch.mjs
+sudo bash apply.sh install --gate-state /path/to/escrow-gate/state   # kit install in /opt/flop-miner
+sudo bash apply.sh status
+```
+
+What `apply.sh install` does:
+1. Checks the rendered config before it changes anything.
+2. Waits for an unfenced signer and 90 s without session activity.
+3. Adds `docker-compose.worker-patch.yml` to `compose.sh` before your override.
+4. Recreates only the worker, then checks the version, the bundle SHA-256 and the hook log lines.
+5. Restores everything if a step fails.
+
+Run it in `tmux` or under `systemd-run` with the absolute path, so a dropped SSH session cannot interrupt it.
+
+To leave the patch:
+1. Run `apply.sh install --batch off` with your other options unchanged.
+2. Wait 6 h. The stock worker cannot retry a turn whose last attempt was a batch.
+3. Run `apply.sh remove`.
+
+`miner-mode.sh` keeps the patch. The kit also has `fence-watch.sh`, which reconciles every pending signer slot (see [Signer fence](#signer-fence)). Source: [worker patch README](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/9128e0aefc9db45ce2cd00779d75e9ee7f9720f8/flop/worker-patch).
+
 ## Own RPC node (recommended)
 
 The public RPC (`wss://testnet.flop.network`) has been slow (10–15 s per call) and has fallen thousands of blocks behind. A keyless **archive** node on the miner host avoids three problems:
@@ -330,6 +373,7 @@ If a miner transaction does not land inside its 64-block mortal window (a chain 
 The session that was in flight when the fence hit stays `Open`/`LOCKED` until its agent calls `computeChannel.timeout`. The worker does not resume that close.
 
 The POSTHUMAN watcher in the agent kit can run this reconcile automatically (`AUTO_RECONCILE=1`). Turn that on only if the operator agrees to it.
+On the miner host, the worker patch kit's `fence-watch.sh` does the same for every pending slot, every 3 minutes from a systemd user timer. It never signs, restarts the worker or deletes the fence file.
 
 ## Discovery and paid sessions
 
