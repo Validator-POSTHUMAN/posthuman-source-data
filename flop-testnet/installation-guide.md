@@ -233,18 +233,22 @@ The POSTHUMAN worker patch is **unofficial** (FLOP has not reviewed it). It runs
 - reuses the nonce of an expired fenced attempt (a port of the v0.1.898 allocator);
 - sizes the mortal era to the finality lag (16 to 256 blocks);
 - sends session evidence registrations as `utility.forceBatch` of up to 24;
-- adds a tip with an hourly budget.
+- pays the market tip: the median registration tip of the last 8 blocks, with a cap per registration, per transaction and per hour.
 
 A leaders offer (many turns at a low escrow, with the miner paying the fees) is optional and off by default.
 
-On one Testnet miner (28 Dec 2026), 24 of 44 channels opened in 2.5 h settled with the patch, against 1 of 11 before it. About half of the batches are still not confirmed.
+On one Testnet miner (28 Dec 2026), 24 of 44 channels opened in 2.5 h settled with the patch, against 1 of 11 before it.
+
+**Installed the patch before 31 Dec 2026? Reinstall it.** Runtime `1014062` made block space an auction: priority is now proportional to the tip. The first version of the patch bids about 0.038 FLOP under this runtime, and almost nothing gets included. A fixed tip also goes stale, because the market price moves within an hour. With the market tip, the same miner confirmed 113 of 114 batches in its first 2 h 15 min (31 Dec 2026), at 0.15 to 0.32 FLOP per registration, median 0.20. This is one miner over one short period.
+
+Default limits are 0.5 FLOP per registration (`--tip-max`), 12 per transaction (`--tip-cap`) and 60 per hour (`--tip-hourly`). Our miner signed up to 98 FLOP of tips in one hour, so a busy miner needs a higher hourly limit (we use 150). Once the limit is spent, transactions are signed with tip 0 and currently do not get included: raise it if the log shows `hourly limit reached`.
 
 The kit is several files, so get it at the reviewed commit and run the tests first:
 
 ```sh
 git clone https://github.com/Validator-POSTHUMAN/AI-skills-for-networks.git && cd AI-skills-for-networks
-git checkout 9128e0aefc9db45ce2cd00779d75e9ee7f9720f8 && cd flop/worker-patch
-node test/t-patch.mjs
+git checkout 5ecd344ec0028b21edded717e2c16226877837d1 && cd flop/worker-patch
+node test/t-patch.mjs && node test/t-tip.mjs
 sudo bash apply.sh install --gate-state /path/to/escrow-gate/state   # kit install in /opt/flop-miner
 sudo bash apply.sh status
 ```
@@ -263,7 +267,7 @@ To leave the patch:
 2. Wait 6 h. The stock worker cannot retry a turn whose last attempt was a batch.
 3. Run `apply.sh remove`.
 
-`miner-mode.sh` keeps the patch. The kit also has `fence-watch.sh`, which reconciles every pending signer slot (see [Signer fence](#signer-fence)). Source: [worker patch README](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/9128e0aefc9db45ce2cd00779d75e9ee7f9720f8/flop/worker-patch).
+`miner-mode.sh` keeps the patch. The kit also has `fence-watch.sh`, which reconciles every pending signer slot (see [Signer fence](#signer-fence)). Source: [worker patch README](https://github.com/Validator-POSTHUMAN/AI-skills-for-networks/tree/5ecd344ec0028b21edded717e2c16226877837d1/flop/worker-patch).
 
 ## Own RPC node (recommended)
 
